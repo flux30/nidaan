@@ -1,0 +1,215 @@
+{
+  "name": "nidaan-debugger",
+  "displayName": "निदान — Nidaan AI Debugger",
+  "description": "Real-time AI code diagnostics, root cause analysis and suggested fixes.",
+  "version": "0.3.1",
+  "publisher": "flux30",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/flux30/nidaan.git"
+  },
+  "license": "MIT",
+  "icon": "images/icon.png",
+  "files": [
+    "extension.js",
+    "package.json",
+    "README.md",
+    "LICENSE",
+    "images/icon.png"
+  ],
+  "engines": {
+    "vscode": "^1.95.0"
+  },
+  "categories": [
+    "Linters",
+    "Other"
+  ],
+  "main": "./extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false
+    },
+    "virtualWorkspaces": {
+      "supported": false
+    }
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "nidaan.openDashboard",
+        "title": "निदान: Open Dashboard"
+      },
+      {
+        "command": "nidaan.configureApiKey",
+        "title": "निदान: Configure API Key"
+      },
+      {
+        "command": "nidaan.toggle",
+        "title": "निदान: Toggle Real-Time Scanning"
+      },
+      {
+        "command": "nidaan.approveWorkspace",
+        "title": "निदान: Allow Automatic Workspace Analysis"
+      },
+      {
+        "command": "nidaan.revokeWorkspace",
+        "title": "निदान: Disable Workspace Analysis"
+      },
+      {
+        "command": "nidaan.explainAndFix",
+        "title": "निदान: Explain & Fix Error"
+      },
+      {
+        "command": "nidaan.scanNow",
+        "title": "निदान: Analyze Current File"
+      },
+      {
+        "command": "nidaan.previewDiff",
+        "title": "निदान: Preview Diff"
+      },
+      {
+        "command": "nidaan.applyFix",
+        "title": "✓ निदान: Accept & Apply Fix"
+      },
+      {
+        "command": "nidaan.dismissSuggestion",
+        "title": "निदान: Dismiss Suggestion"
+      },
+      {
+        "command": "nidaan.acceptPreview",
+        "title": "✓ Accept Fix",
+        "icon": "$(check)"
+      },
+      {
+        "command": "nidaan.closePreview",
+        "title": "↩ Back / Close",
+        "icon": "$(discard)"
+      },
+      {
+        "command": "nidaan.revertLastFix",
+        "title": "निदान: Revert Last Fix",
+        "icon": "$(discard)"
+      },
+      {
+        "command": "nidaan.clearApiKey",
+        "title": "निदान: Remove API Key"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "nidaan.acceptPreview",
+          "when": "resourceScheme == nidaan-preview",
+          "group": "navigation@1"
+        },
+        {
+          "command": "nidaan.closePreview",
+          "when": "resourceScheme == nidaan-preview",
+          "group": "navigation@2"
+        },
+        {
+          "command": "nidaan.revertLastFix",
+          "when": "resourceScheme == file && nidaan.canRevertFix",
+          "group": "navigation@3"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "nidaan.explainAndFix",
+          "when": "editorTextFocus && resourceScheme == file",
+          "group": "navigation@10"
+        },
+        {
+          "command": "nidaan.scanNow",
+          "when": "editorTextFocus && resourceScheme == file",
+          "group": "navigation@11"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "nidaan.previewDiff",
+          "when": "false"
+        },
+        {
+          "command": "nidaan.applyFix",
+          "when": "false"
+        },
+        {
+          "command": "nidaan.dismissSuggestion",
+          "when": "false"
+        },
+        {
+          "command": "nidaan.acceptPreview",
+          "when": "resourceScheme == nidaan-preview"
+        },
+        {
+          "command": "nidaan.closePreview",
+          "when": "resourceScheme == nidaan-preview"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Nidaan",
+      "properties": {
+        "nidaan.dashboardUrl": {
+          "type": "string",
+          "default": "http://localhost:5173",
+          "scope": "machine",
+          "description": "Dashboard URL to open in your browser."
+        },
+        "nidaan.apiBaseUrl": {
+          "type": "string",
+          "default": "http://127.0.0.1:8000",
+          "scope": "machine",
+          "description": "Nidaan API origin. Remote servers must use HTTPS."
+        },
+        "nidaan.debounceMs": {
+          "type": "number",
+          "default": 2500,
+          "minimum": 1000,
+          "maximum": 60000,
+          "description": "Wait time after typing before analysis."
+        },
+        "nidaan.reportToDashboard": {
+          "type": "boolean",
+          "default": true,
+          "scope": "machine",
+          "description": "Save high-confidence editor findings and patches to the dashboard."
+        },
+        "nidaan.minimumConfidence": {
+          "type": "number",
+          "default": 0.75,
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Minimum confidence required for inline diagnostics."
+        },
+        "nidaan.languages": {
+          "type": "array",
+          "scope": "machine",
+          "default": [
+            "python",
+            "javascript",
+            "javascriptreact",
+            "typescript",
+            "typescriptreact",
+            "java",
+            "go",
+            "rust",
+            "c",
+            "cpp",
+            "csharp",
+            "php",
+            "ruby"
+          ],
+          "items": {
+            "type": "string"
+          },
+          "description": "Languages eligible for automatic analysis."
+        }
+      }
+    }
+  }
+}

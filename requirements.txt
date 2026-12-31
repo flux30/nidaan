@@ -1,0 +1,41 @@
+# API
+fastapi
+uvicorn[standard]
+
+# Configuration and validation
+pydantic>=2.0,<3.0
+pydantic-settings>=2.0,<3.0
+python-dotenv
+typing-extensions
+
+# Database
+SQLAlchemy[asyncio]>=2.0,<3.0
+asyncpg
+pgvector
+
+# Background jobs
+redis
+arq
+
+# Agent orchestration
+langgraph
+langchain-core
+
+# LLM providers
+langchain-openai
+langchain-groq
+langchain-google-genai>=4.0,<5.0
+langchain-ollama
+
+# GitHub integration
+PyGithub
+
+# Logging
+structlog
+
+# HTTP client
+httpx
+
+# Testing
+pytest
+pytest-asyncio

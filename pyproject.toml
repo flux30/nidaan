@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nidaan-mcp"
+version = "0.2.0"
+
+description = "Developer debugging and incident investigation through MCP"
+
+requires-python = ">=3.12"
+
+authors = [
+    { name = "Abhinav Kumar" }
+]
+
+dependencies = [
+    "mcp>=1.26,<2.0",
+    "httpx>=0.27,<1.0",
+    "python-dotenv>=1.0,<2.0"
+]
+
+[project.scripts]
+nidaan-mcp = "mcp_server:main"
+
+[tool.setuptools]
+py-modules = ["mcp_server"]
