@@ -2,7 +2,7 @@
   "name": "nidaan-debugger",
   "displayName": "निदान — Nidaan AI Debugger",
   "description": "Real-time AI code diagnostics, root cause analysis and suggested fixes.",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "publisher": "flux30",
   "repository": {
     "type": "git",
@@ -156,13 +156,13 @@
       "properties": {
         "nidaan.dashboardUrl": {
           "type": "string",
-          "default": "http://localhost:5173",
+          "default": "https://nidaan-ten.vercel.app/",
           "scope": "machine",
           "description": "Dashboard URL to open in your browser."
         },
         "nidaan.apiBaseUrl": {
           "type": "string",
-          "default": "http://127.0.0.1:8000",
+          "default": "https://nidaan-vwuh.onrender.com",
           "scope": "machine",
           "description": "Nidaan API origin. Remote servers must use HTTPS."
         },

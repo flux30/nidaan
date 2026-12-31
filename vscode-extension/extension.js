@@ -18,7 +18,7 @@ function config() {
 }
 
 function getApiOrigin() {
-  const value = config().get("apiBaseUrl", "http://127.0.0.1:8000");
+  const value = config().get("apiBaseUrl", "https://nidaan-vwuh.onrender.com");
   const url = new URL(value);
   const local = ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
 
@@ -109,7 +109,7 @@ function dashboardLink() {
 }
 
 async function openDashboard() {
-  const url = new URL(config().get("dashboardUrl", "http://localhost:5173"));
+  const url = new URL(config().get("dashboardUrl", "https://nidaan-ten.vercel.app/"));
   if (!["http:", "https:"].includes(url.protocol) || url.username || url.password) {
     throw new Error("Set nidaan.dashboardUrl to an HTTP or HTTPS address without credentials.");
   }
