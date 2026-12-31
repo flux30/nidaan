@@ -266,7 +266,7 @@ function Header({
   return (
     <header className="topbar">
       <div className="brand">
-        <Activity size={26} strokeWidth={2.5} />
+        <img className="brand-logo" src="/nidaan-logo.png" alt="" width={36} height={36} />
         <strong lang="hi">निदान</strong>
         <span>Incident Console</span>
       </div>

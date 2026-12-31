@@ -22,7 +22,7 @@ button, a, select { transition: background .16s, color .16s, border-color .16s; 
 button:disabled { opacity: .48; cursor: default; }
 :focus-visible { outline: 2px solid var(--emerald); outline-offset: 2px; }
 svg { flex-shrink: 0; }
-.green, .online, .completed, .brand svg { color: #34d399; }
+.green, .online, .completed { color: #34d399; }
 .amber, .processing, .queued { color: var(--amber); }
 .red, .failed, .offline { color: #fb7185; }
 .purple { color: #b9a2ff; }
@@ -55,6 +55,7 @@ svg { flex-shrink: 0; }
   align-items: center;
   gap: 9px;
 }
+.brand-logo { flex: none; border-radius: 8px; }
 .brand strong { font: 700 27px/1 "Noto Sans Devanagari Variable", sans-serif; margin-top: 6px; }
 .brand span { margin-left: 9px; padding-left: 17px; border-left: 1px solid #343438; color: #b9b9c1; }
 .health, .status { border: 1px solid color-mix(in srgb,currentColor 20%,transparent); background: color-mix(in srgb,currentColor 7%,transparent); border-radius: 30px; padding: 4px 10px; font-size: 12px; }
