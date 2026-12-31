@@ -3,7 +3,7 @@
 import asyncio
 from collections.abc import AsyncIterator
 
-from sqlalchemy import inspect, text
+from sqlalchemy import inspect, make_url, text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
 from app.config import get_settings
@@ -14,8 +14,16 @@ settings = get_settings()
 logger = get_logger(__name__)
 
 # Create one engine per process; connections are established lazily.
+database_url = make_url(str(settings.database_url))
+sslmode = database_url.query.get("sslmode")
+connect_args = {}
+if isinstance(sslmode, str):
+    database_url = database_url.difference_update_query(["sslmode"])
+    connect_args["ssl"] = sslmode
+
 engine = create_async_engine(
-    str(settings.database_url),
+    database_url,
+    connect_args=connect_args,
     pool_size=settings.db_pool_size,
     max_overflow=settings.db_max_overflow,
     pool_timeout=settings.db_pool_timeout,

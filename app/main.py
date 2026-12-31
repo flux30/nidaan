@@ -6,7 +6,7 @@ from typing import Annotated, Any, Literal
 from uuid import UUID
 
 from arq import create_pool
-from arq.connections import RedisSettings
+from arq.worker import create_worker
 
 from fastapi import (
     Depends,
@@ -70,18 +70,29 @@ async def lifespan(app: FastAPI):
     configure_logging()
 
     redis = None
+    worker = worker_task = None
 
     try:
         await init_db()
 
         # Reuse one Redis connection pool across API requests.
-        redis = await create_pool(
-            RedisSettings.from_dsn(
-                str(settings.redis_url)
-            )
-        )
+        redis = await create_pool(settings.redis_connection_settings())
 
         app.state.redis = redis
+        if settings.run_embedded_worker:
+            from app.worker.tasks import WorkerSettings
+
+            worker = create_worker(
+                WorkerSettings,
+                redis_pool=redis,
+                on_startup=None,
+                on_shutdown=None,
+                handle_signals=False,
+                poll_delay=15,
+                max_jobs=1,
+            )
+            worker_task = asyncio.create_task(worker.async_run())
+        app.state.worker_task = worker_task
 
         logger.info("application_started")
 
@@ -89,11 +100,17 @@ async def lifespan(app: FastAPI):
 
     finally:
         try:
-            if redis is not None:
-                await redis.aclose()
+            if worker_task is not None:
+                worker_task.cancel()
+                await asyncio.gather(worker_task, return_exceptions=True)
+                await worker.close()
 
         finally:
-            await close_db()
+            try:
+                if redis is not None:
+                    await redis.aclose()
+            finally:
+                await close_db()
 
         logger.info("application_stopped")
 
@@ -115,10 +132,7 @@ app.include_router(api_keys_router)
 # Allow requests from the local React dashboard.
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:5173",
-        "http://127.0.0.1:5173",
-    ],
+    allow_origins=settings.cors_origins,
     allow_credentials=False,
     allow_methods=[
         "GET",
@@ -278,6 +292,9 @@ async def health_check(
             )
 
             await request.app.state.redis.ping()
+            worker_task = getattr(request.app.state, "worker_task", None)
+            if worker_task is not None and worker_task.done():
+                raise RuntimeError("Embedded RCA worker has stopped.")
 
     except Exception as exc:
 

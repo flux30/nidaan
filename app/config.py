@@ -1,6 +1,7 @@
 from functools import lru_cache
 from typing import Literal
 from pydantic import AliasChoices
+from arq.connections import RedisSettings
 
 from pydantic import (
     Field,
@@ -48,6 +49,16 @@ class Settings(BaseSettings):
     ] = "INFO"
 
     api_key: SecretStr = Field(min_length=32)
+    allowed_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
+    run_embedded_worker: bool = False
+
+    @property
+    def cors_origins(self) -> list[str]:
+        return [
+            origin.strip().rstrip("/")
+            for origin in self.allowed_origins.split(",")
+            if origin.strip()
+        ]
 
     # -----------------------------------------------------
     # PostgreSQL
@@ -71,6 +82,12 @@ class Settings(BaseSettings):
         default=RedisDsn("redis://redis:6379/0"),
         repr=False,
     )
+
+    def redis_connection_settings(self) -> RedisSettings:
+        redis = RedisSettings.from_dsn(str(self.redis_url))
+        if redis.ssl:
+            redis.ssl_check_hostname = True
+        return redis
 
     # -----------------------------------------------------
     # Language model configuration
@@ -157,6 +174,15 @@ class Settings(BaseSettings):
     langsmith_api_key: SecretStr | None = None
 
     langsmith_project: str = "rca-agent"
+
+    @field_validator("database_url", mode="before")
+    @classmethod
+    def normalize_database_scheme(cls, value):
+        if isinstance(value, str):
+            scheme, separator, rest = value.partition("://")
+            if separator and scheme in {"postgres", "postgresql"}:
+                return f"postgresql+asyncpg://{rest}"
+        return value
 
     # Ensure SQLAlchemy uses the asynchronous driver.
     @field_validator("database_url")

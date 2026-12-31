@@ -1,7 +1,6 @@
 from typing import Any
 from uuid import UUID
 
-from arq.connections import RedisSettings
 from sqlalchemy import select, update
 
 from app.config import get_settings
@@ -272,9 +271,7 @@ class WorkerSettings:
         run_rca_task,
     ]
 
-    redis_settings = RedisSettings.from_dsn(
-        str(settings.redis_url)
-    )
+    redis_settings = settings.redis_connection_settings()
 
     on_startup = startup
 
