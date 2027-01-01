@@ -128,8 +128,13 @@ Rules:
 3. Do not assume a variable is undefined merely because its
    definition may be in another file.
 4. Ignore obviously incomplete typing fragments.
-5. Report only the single strongest actionable bug.
-6. affected_line is one-based and relative to the submitted code.
+5. Report the strongest concrete bug at its failing source line. If a runtime
+   exception is supplied, prioritize the line that raises that exception.
+   In the explanation, identify any other demonstrated failures with their
+   one-based line numbers. Fix all failures shown by the supplied examples.
+6. Each source_lines entry contains its original one-based line number
+   and its text. Copy the number of the expression that actually fails.
+   Do not count lines yourself or attach a bug to a docstring.
 7. When proposing a fix, return the complete corrected source.
 8. Preserve unrelated code, comments and indentation.
 9. Never return markdown fences around corrected_code.
@@ -138,6 +143,11 @@ Rules:
     affected_line=null and corrected_code=null.
 12. If a safe correction cannot be determined, use corrected_code=null.
 13. Return only valid JSON.
+14. Trace the supplied assertions using their actual inputs. Only diagnose
+    a failure if the code, documentation or runtime evidence establishes
+    that its triggering inputs are possible. Do not expand a function's
+    contract to handle additional types, nulls or malformed records.
+    Missing validation for hypothetical inputs is not a finding.
 
 Return exactly this JSON structure:
 
@@ -213,7 +223,7 @@ async def analyze_snippet(
                 {
                     "file_path": payload.file_path,
                     "runtime_error": payload.error_log,
-                    "source_code": payload.code_snippet,
+                    "source_lines": list(enumerate(payload.code_snippet.splitlines(), start=1)),
                 },
                 ensure_ascii=False,
             )

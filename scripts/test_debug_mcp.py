@@ -60,7 +60,7 @@ async def main():
                         "The input payload contains "
                         '{"customerId": 4821}.'
                     ),
-                    "file_path": "app/services/orders.py",
+                    "file_path": "[E2E_TEST]/app/services/orders.py",
                     "code_snippet": code,
                 },
             )

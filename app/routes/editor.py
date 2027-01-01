@@ -4,11 +4,13 @@ import asyncio
 import hashlib
 import json
 import logging
+from collections import OrderedDict
+from time import monotonic
 
 from datetime import datetime, timezone
 from uuid import uuid4
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Response
 from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert
 
@@ -24,6 +26,32 @@ from app.db.session import AsyncSessionLocal
 router = APIRouter(tags=["Editor"])
 logger = logging.getLogger(__name__)
 MINIMUM_CONFIDENCE = 0.75
+
+# Briefly reuse successful analyses in this API process. Never share across keys.
+_cache: OrderedDict[bytes, tuple[float, DebugResponse]] = OrderedDict()
+_locks = [asyncio.Lock() for _ in range(64)]
+
+
+async def cached_analysis(
+    payload: DebugRequest, principal: Principal
+) -> tuple[DebugResponse, str]:
+    identity = [
+        str(principal.key_id or "admin"),
+        payload.file_path,
+        payload.error_log,
+        payload.code_snippet,
+    ]
+    digest = hashlib.sha256(json.dumps(identity).encode()).digest()
+    async with _locks[digest[0] % len(_locks)]:
+        cached = _cache.get(digest)
+        if cached and cached[0] > monotonic():
+            return cached[1].model_copy(), "hit"
+        result = await analyze_snippet(payload)
+        _cache[digest] = (monotonic() + 120, result.model_copy())
+        _cache.move_to_end(digest)
+        if len(_cache) > 32:
+            _cache.popitem(last=False)
+        return result, "miss"
 
 
 def finding_fingerprint(
@@ -134,12 +162,14 @@ async def save_editor_finding(
 )
 async def debug_snippet(
     payload: DebugRequest,
+    response: Response,
     principal: Principal = Depends(consume_analysis_quota),
 ) -> DebugResponse:
     """Analyze source code and optionally publish a finding."""
 
     try:
-        result = await analyze_snippet(payload)
+        result, cache_status = await cached_analysis(payload, principal)
+        response.headers["X-Nidaan-Cache"] = cache_status
 
     except asyncio.TimeoutError as exc:
         raise HTTPException(

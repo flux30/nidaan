@@ -43,8 +43,8 @@
         "title": "निदान: Open Dashboard"
       },
       {
-        "command": "nidaan.configureApiKey",
-        "title": "निदान: Configure API Key"
+        "command": "nidaan.showMenu",
+        "title": "निदान: Show Menu"
       },
       {
         "command": "nidaan.toggle",

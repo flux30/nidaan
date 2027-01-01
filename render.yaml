@@ -18,7 +18,7 @@ services:
       - key: REDIS_URL
         sync: false
       - key: ALLOWED_ORIGINS
-        sync: false
+        value: https://nidaan-ten.vercel.app
       - key: RUN_EMBEDDED_WORKER
         value: "true"
       - key: LLM_PROVIDER

@@ -36,6 +36,7 @@ import {
 import {
   getApiKey,
   saveApiKey,
+  provisionApiKey,
   getHealth,
   getDashboardSummary,
   getIncidents,
@@ -760,6 +761,7 @@ function Report({ incident, onUpdate }) {
 
 export default function App() {
   const [apiKey, setApiKey] = useState(getApiKey);
+  const [connectionError, setConnectionError] = useState("");
 
   const [health, setHealth] = useState("checking");
 
@@ -788,6 +790,22 @@ export default function App() {
   const [actionError, setActionError] = useState("");
 
   const [loadingFeed, setLoadingFeed] = useState(Boolean(apiKey));
+
+  useEffect(() => {
+    if (apiKey) return;
+
+    let cancelled = false;
+    provisionApiKey().then(key => {
+      if (cancelled) return;
+      const credential = getApiKey() || key;
+      saveApiKey(credential);
+      setLoadingFeed(true);
+      setApiKey(credential);
+    }).catch(error => {
+      if (!cancelled) setConnectionError(error.message);
+    });
+    return () => { cancelled = true; };
+  }, [apiKey, refresh]);
 
   const selectedIncident =
     incident?.id === selectedId ? incident : null;
@@ -936,6 +954,7 @@ export default function App() {
 
   function handleKeyChange(key) {
     setApiKey(key);
+    setConnectionError("");
     setSummary(null);
     setIncident(null);
     setIncidents([]);
@@ -1046,22 +1065,16 @@ export default function App() {
             )}
 
             {!apiKey ? (
-              <div className="panel empty-state">
-                <KeyRound size={30} />
-
-                <h2>Connect your backend</h2>
-
-                <p>
-                  Configure your API key to access incident reports.
-                </p>
-
-                <button
-                  className="btn primary"
-                  onClick={() => setSettingsOpen(true)}
-                >
-                  Configure API key
-                </button>
-              </div>
+              connectionError ? (
+                <div className="error-box" role="alert">
+                  <AlertCircle size={17} />
+                  {connectionError}
+                  <button className="btn" onClick={() => {
+                    setConnectionError("");
+                    setRefresh(value => value + 1);
+                  }}>Retry connection</button>
+                </div>
+              ) : <Skeleton />
 
             ) : selectedIncident ? (
 

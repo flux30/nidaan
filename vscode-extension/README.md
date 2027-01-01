@@ -16,14 +16,14 @@ For runtime errors, use **निदान: Explain & Fix Error** and paste a san
 ## Get started
 
 1. Use VS Code 1.95 or later. The extension defaults to the hosted API at `https://nidaan-vwuh.onrender.com`. To use your own [Nidaan backend](https://github.com/flux30/nidaan), set `nidaan.apiBaseUrl` to its HTTPS origin or to `http://127.0.0.1:8000` for local development.
-2. Open a trusted project folder. On startup, Nidaan silently requests a free developer key when one is missing and saves it in VS Code SecretStorage. There is no manual key prompt. **निदान: Configure API Key** is optional for existing credentials.
-3. Click **निदान: OFF** and approve **Allow Analysis** for the workspace. The status bar toggles scanning on and off.
+2. Open a trusted project folder. On startup, Nidaan silently requests a free developer key when one is missing and saves it in VS Code SecretStorage.
+3. Click **निदान: OFF**, choose **Enable Analysis**, and approve **Allow Analysis** for the workspace. Use the status menu to pause or resume scanning.
 
 ## Dashboard sync
 
-Open **निदान: Open Dashboard** from the Command Palette or follow **Open Dashboard** in a diagnostic hover or status bar tooltip. The console brings editor findings and webhook incidents together with root causes, unified diffs, and draft pull requests for webhook crashes.
+Choose **Open Dashboard** from the status bar menu, Command Palette, or diagnostic hover. The console brings editor findings and webhook incidents together with root causes, unified diffs, and draft pull requests for webhook crashes.
 
-The dashboard defaults to `https://nidaan-ten.vercel.app/`. Change `nidaan.dashboardUrl` to use another instance. The browser authenticates separately with a developer or administrator key. The link never includes your credential.
+With the hosted API, VS Code passes its developer key to the hosted dashboard at `https://nidaan-ten.vercel.app/` so the browser can show the same findings. The dashboard saves the key and removes it from the address bar. Opening the dashboard directly provisions a browser key automatically. Change `nidaan.dashboardUrl` to open a different dashboard instance.
 
 ## Privacy and controls
 

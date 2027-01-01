@@ -5,6 +5,8 @@
 ).replace(/\/+$/, "");
 
 const STORAGE_KEY = "rca_agent_api_key";
+const DEVELOPER_KEY_PATTERN = /^ndn_live_[A-Za-z0-9_-]{43}$/;
+let pendingProvision;
 
 // ---------------------------------------------------------
 // API key management
@@ -20,6 +22,32 @@ export function saveApiKey(key) {
   } else {
     localStorage.removeItem(STORAGE_KEY);
   }
+}
+
+export function acceptDashboardKey() {
+  const url = new URL(window.location.href);
+  if (!url.searchParams.has("key")) return;
+
+  const key = url.searchParams.get("key");
+  url.searchParams.delete("key");
+  window.history.replaceState(window.history.state, "", url);
+  if (DEVELOPER_KEY_PATTERN.test(key)) saveApiKey(key);
+}
+
+export function provisionApiKey() {
+  if (!pendingProvision) {
+    pendingProvision = request("/api-keys/auto", { method: "POST", authenticated: false })
+      .then(data => {
+        if (typeof data?.api_key !== "string" || !DEVELOPER_KEY_PATTERN.test(data.api_key)) {
+          throw new Error("The backend returned an invalid dashboard credential.");
+        }
+        return data.api_key;
+      })
+      .finally(() => {
+        pendingProvision = undefined;
+      });
+  }
+  return pendingProvision;
 }
 
 // ---------------------------------------------------------
@@ -51,6 +79,7 @@ async function request(
   try {
     response = await fetch(`${BASE_URL}${endpoint}`, {
       method,
+      redirect: "error",
       headers,
       body: body === undefined
         ? undefined

@@ -7,6 +7,8 @@ const ENABLED_KEY = "nidaan.enabled";
 const APPROVAL_KEY = "nidaan.approvedOrigin";
 const MAX_CHARS = 24000;
 const REQUEST_TIMEOUT = 70000;
+const HOSTED_API = "https://nidaan-vwuh.onrender.com";
+const HOSTED_DASHBOARD = "https://nidaan-ten.vercel.app/";
 const DEVELOPER_KEY_PATTERN = /^ndn_live_[A-Za-z0-9_-]{43}$/;
 
 function sha256(text) {
@@ -18,7 +20,7 @@ function config() {
 }
 
 function getApiOrigin() {
-  const value = config().get("apiBaseUrl", "https://nidaan-vwuh.onrender.com");
+  const value = config().get("apiBaseUrl", HOSTED_API);
   const url = new URL(value);
   const local = ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
 
@@ -108,16 +110,6 @@ function dashboardLink() {
   return link;
 }
 
-async function openDashboard() {
-  const url = new URL(config().get("dashboardUrl", "https://nidaan-ten.vercel.app/"));
-  if (!["http:", "https:"].includes(url.protocol) || url.username || url.password) {
-    throw new Error("Set nidaan.dashboardUrl to an HTTP or HTTPS address without credentials.");
-  }
-  if (!await vscode.env.openExternal(vscode.Uri.parse(url.href))) {
-    throw new Error("Could not open the Nidaan dashboard.");
-  }
-}
-
 function activate(context) {
   const diagnostics = vscode.languages.createDiagnosticCollection("nidaan");
   const output = vscode.window.createOutputChannel("Nidaan");
@@ -153,16 +145,16 @@ function activate(context) {
   }
 
   function updateStatus() {
-    status.command = "nidaan.toggle";
+    status.command = "nidaan.showMenu";
     if (!enabled) {
       status.text = "$(circle-slash) निदान: OFF";
-      status.tooltip = "Click to resume Nidaan";
+      status.tooltip = "Analysis paused";
     } else if (!workspaceApproved()) {
       status.text = "$(shield) निदान: OFF";
-      status.tooltip = "Click to approve this workspace";
+      status.tooltip = "Workspace approval required";
     } else if (authBlocked) {
       status.text = "$(key) निदान: OFF";
-      status.tooltip = "Nidaan access unavailable. Click to retry.";
+      status.tooltip = "Nidaan access unavailable";
     } else if (Date.now() < quotaBlockedUntil) {
       status.text = "$(clock) निदान: LIMIT";
       status.tooltip = "Daily quota exhausted";
@@ -171,7 +163,7 @@ function activate(context) {
       status.tooltip = "Analyzing code";
     } else {
       status.text = "$(pulse) निदान: ON";
-      status.tooltip = "Click to pause real-time analysis";
+      status.tooltip = "Real-time analysis enabled";
     }
     const tooltip = dashboardLink();
     tooltip.value = `${status.tooltip}\n\n${tooltip.value}`;
@@ -281,35 +273,43 @@ function activate(context) {
     return available;
   }
 
-  async function configureApiKey() {
-    const origin = getApiOrigin();
-    const value = await vscode.window.showInputBox({
-      title: "निदान — Configure API Key",
-      prompt: "Enter your personal ndn_live_ developer key",
-      password: true,
-      ignoreFocusOut: true,
-      validateInput(value) {
-        return DEVELOPER_KEY_PATTERN.test(value.trim())
-          ? undefined
-          : "Enter a valid Nidaan developer key.";
+  async function openDashboard() {
+    const url = new URL(config().get("dashboardUrl", HOSTED_DASHBOARD));
+    if (!["http:", "https:"].includes(url.protocol) || url.username || url.password) {
+      throw new Error("Set nidaan.dashboardUrl to an HTTP or HTTPS address without credentials.");
+    }
+    url.searchParams.delete("key");
+    // Only hand a hosted developer key to the hosted Nidaan dashboard.
+    if (url.origin === new URL(HOSTED_DASHBOARD).origin && getApiOrigin() === HOSTED_API) {
+      if (!await ensureApiKey()) {
+        throw new Error("Nidaan access is unavailable. Try opening the dashboard again.");
       }
-    });
-    if (!value) return false;
+      const key = await context.secrets.get(secretName(HOSTED_API));
+      if (!DEVELOPER_KEY_PATTERN.test(key || "")) {
+        throw new Error("Nidaan access is unavailable. Try opening the dashboard again.");
+      }
+      url.searchParams.set("key", key);
+    }
+    try {
+      if (await vscode.env.openExternal(vscode.Uri.parse(url.href))) return;
+    } catch {
+      // The URL can contain a developer key. Report a generic error.
+    }
+    throw new Error("Could not open the Nidaan dashboard.");
+  }
 
-    await provisioning.get(origin)?.promise;
-    if (origin !== getApiOrigin()) return false;
-    await context.secrets.store(secretName(origin), value.trim());
-    if (origin !== getApiOrigin()) return false;
-    authRejected = false;
-    authBlocked = false;
-    clearQuotaReset();
-    clearEverything();
-    log("Developer API key saved securely.");
-    updateStatus();
-
-    if (!workspaceApproved()) await approveWorkspace();
-    else scheduleActiveDocument(300);
-    return true;
+  async function showMenu() {
+    const items = [
+      { label: "$(link-external) Open Dashboard", run: openDashboard },
+      {
+        label: enabled && workspaceApproved() && !authBlocked
+          ? "$(debug-pause) Pause Analysis"
+          : "$(play) Enable Analysis",
+        run: toggle
+      }
+    ];
+    const choice = await vscode.window.showQuickPick(items, { placeHolder: "निदान" });
+    if (choice) await choice.run();
   }
 
   async function approveWorkspace() {
@@ -804,7 +804,7 @@ function activate(context) {
   }
 
   register("nidaan.openDashboard", openDashboard);
-  register("nidaan.configureApiKey", configureApiKey);
+  register("nidaan.showMenu", showMenu);
   register("nidaan.toggle", toggle);
   register("nidaan.approveWorkspace", approveWorkspace);
   register("nidaan.revokeWorkspace", revokeWorkspace);
