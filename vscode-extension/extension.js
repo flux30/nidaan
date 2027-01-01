@@ -114,6 +114,10 @@ function activate(context) {
   const diagnostics = vscode.languages.createDiagnosticCollection("nidaan");
   const output = vscode.window.createOutputChannel("Nidaan");
   const status = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Right, 100);
+  const dashboardStatus = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Right, 99);
+  dashboardStatus.text = "$(link-external) Nidaan Dashboard";
+  dashboardStatus.tooltip = "Open Nidaan Dashboard";
+  dashboardStatus.command = "nidaan.openDashboard";
   const findings = new Map();
   const lastHashes = new Map();
   const timers = new Map();
@@ -834,6 +838,7 @@ function activate(context) {
     diagnostics,
     output,
     status,
+    dashboardStatus,
     vscode.languages.registerHoverProvider({ scheme: "file" }, {
       provideHover(document, position) {
         const finding = findings.get(documentKey(document));
@@ -923,6 +928,7 @@ function activate(context) {
     }
   }
 
+  dashboardStatus.show();
   void initialize();
 }
 

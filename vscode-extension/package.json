@@ -2,7 +2,7 @@
   "name": "nidaan-debugger",
   "displayName": "निदान — Nidaan AI Debugger",
   "description": "Real-time AI code diagnostics, root cause analysis and suggested fixes.",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "publisher": "flux30",
   "repository": {
     "type": "git",

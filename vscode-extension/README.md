@@ -21,7 +21,7 @@ For runtime errors, use **निदान: Explain & Fix Error** and paste a san
 
 ## Dashboard sync
 
-Choose **Open Dashboard** from the status bar menu, Command Palette, or diagnostic hover. The console brings editor findings and webhook incidents together with root causes, unified diffs, and draft pull requests for webhook crashes.
+Click **Nidaan Dashboard** in the status bar, or use **Open Dashboard** from the Command Palette or a diagnostic hover. The console brings editor findings and webhook incidents together with root causes, unified diffs, and draft pull requests for webhook crashes.
 
 With the hosted API, VS Code passes its developer key to the hosted dashboard at `https://nidaan-ten.vercel.app/` so the browser can show the same findings. The dashboard saves the key and removes it from the address bar. Opening the dashboard directly provisions a browser key automatically. Change `nidaan.dashboardUrl` to open a different dashboard instance.
 

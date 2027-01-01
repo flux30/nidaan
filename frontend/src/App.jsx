@@ -246,7 +246,7 @@ function Header({
   onSettings,
   onSimulate,
   simulating,
-  authenticated,
+  canSimulate,
 }) {
   const [open, setOpen] = useState(false);
   const menu = useRef(null);
@@ -291,11 +291,11 @@ function Header({
           API key
         </button>
 
-        <div className="dropdown" ref={menu}>
+        {canSimulate && <div className="dropdown" ref={menu}>
           <button
             className="btn primary"
             onClick={() => setOpen(!open)}
-            disabled={!authenticated || simulating}
+            disabled={simulating}
             aria-expanded={open}
           >
             {simulating
@@ -338,7 +338,7 @@ function Header({
               </button>
             </div>
           )}
-        </div>
+        </div>}
       </div>
     </header>
   );
@@ -876,7 +876,10 @@ export default function App() {
         );
 
       } catch (error) {
-        if (!cancelled) setFeedError(error.message);
+        if (!cancelled) {
+          setSummary(null);
+          setFeedError(error.message);
+        }
       } finally {
         if (!cancelled) {
           setLoadingFeed(false);
@@ -1003,6 +1006,8 @@ export default function App() {
 
 
   const error = actionError || feedError || detailError;
+  // The authenticated summary only returns both quota fields as null for admins.
+  const canSimulate = Boolean(apiKey) && summary?.daily_limit === null && summary?.remaining === null;
 
 
   return (
@@ -1012,7 +1017,7 @@ export default function App() {
         onSettings={() => setSettingsOpen(true)}
         onSimulate={handleSimulation}
         simulating={simulating}
-        authenticated={Boolean(apiKey)}
+        canSimulate={canSimulate}
       />
 
       <Statistics summary={summary} loading={loadingFeed} />

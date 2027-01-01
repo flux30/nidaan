@@ -1,7 +1,6 @@
-﻿const BASE_URL = (
-  import.meta.env.VITE_API_BASE_URL?.trim() ||
-  import.meta.env.VITE_API_URL?.trim() ||
-  "/api"
+﻿const BASE_URL = (import.meta.env.DEV
+  ? import.meta.env.VITE_API_URL?.trim() || import.meta.env.VITE_API_BASE_URL?.trim() || "/api"
+  : "/api"
 ).replace(/\/+$/, "");
 
 const STORAGE_KEY = "rca_agent_api_key";
